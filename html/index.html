@@ -1,0 +1,812 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CareerLens - 求职 Agent 工作台</title>
+    <style>
+        :root {
+            --bg: #f4f7fb;
+            --panel: #ffffff;
+            --ink: #172033;
+            --muted: #657386;
+            --line: #d9e2ee;
+            --teal: #0f766e;
+            --teal-soft: #e6f5f2;
+            --blue: #2563eb;
+            --blue-soft: #eaf1ff;
+            --amber: #a16207;
+            --amber-soft: #fff5db;
+            --danger: #dc2626;
+            --shadow: 0 18px 48px rgba(20, 35, 60, 0.08);
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            color: var(--ink);
+            background: var(--bg);
+            font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+            line-height: 1.5;
+        }
+
+        button, input, textarea {
+            font: inherit;
+        }
+
+        button {
+            border: 0;
+            cursor: pointer;
+        }
+
+        .app {
+            min-height: 100vh;
+            display: grid;
+            grid-template-columns: 280px minmax(0, 1fr);
+        }
+
+        .sidebar {
+            background: var(--panel);
+            border-right: 1px solid var(--line);
+            padding: 22px;
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .mark {
+            width: 42px;
+            height: 42px;
+            border-radius: 12px;
+            display: grid;
+            place-items: center;
+            color: white;
+            font-weight: 800;
+            background: linear-gradient(135deg, var(--teal), var(--blue));
+        }
+
+        .brand-title {
+            font-size: 18px;
+            font-weight: 750;
+        }
+
+        .brand-subtitle,
+        .section-label,
+        .muted,
+        .meta {
+            color: var(--muted);
+        }
+
+        .brand-subtitle,
+        .section-label,
+        .meta {
+            font-size: 12px;
+        }
+
+        .primary {
+            width: 100%;
+            min-height: 42px;
+            border-radius: 10px;
+            color: white;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--teal), var(--blue));
+        }
+
+        .section-label {
+            margin-bottom: 10px;
+            font-weight: 750;
+            letter-spacing: 0.04em;
+            text-transform: uppercase;
+        }
+
+        .nav-list,
+        .session-list,
+        .material-list,
+        .quick-list {
+            display: grid;
+            gap: 8px;
+        }
+
+        .nav-btn,
+        .session,
+        .material,
+        .quick,
+        .card,
+        .status-card {
+            border: 1px solid var(--line);
+            background: var(--panel);
+            border-radius: 10px;
+        }
+
+        .nav-btn {
+            min-height: 40px;
+            padding: 0 14px;
+            text-align: left;
+            color: var(--muted);
+        }
+
+        .nav-btn.active {
+            color: #075e56;
+            background: var(--teal-soft);
+            border-color: #acd8d0;
+            font-weight: 700;
+        }
+
+        .session {
+            padding: 12px;
+        }
+
+        .session.active {
+            background: #f7fafc;
+        }
+
+        .content {
+            min-width: 0;
+            display: grid;
+            grid-template-rows: 78px minmax(0, 1fr);
+        }
+
+        .topbar {
+            background: rgba(255, 255, 255, 0.82);
+            border-bottom: 1px solid var(--line);
+            padding: 18px 28px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .topbar h1 {
+            margin: 3px 0 0;
+            font-size: 24px;
+            line-height: 1.2;
+        }
+
+        .badges {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+        }
+
+        .badge {
+            min-height: 30px;
+            border-radius: 999px;
+            padding: 7px 12px;
+            border: 1px solid #c9d9ff;
+            color: #1d4ed8;
+            background: var(--blue-soft);
+            font-size: 12px;
+            font-weight: 650;
+        }
+
+        .workspace {
+            padding: 18px;
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) 330px;
+            gap: 18px;
+            min-height: 0;
+        }
+
+        .panel {
+            min-width: 0;
+            min-height: 0;
+            background: var(--panel);
+            border: 1px solid var(--line);
+            border-radius: 14px;
+            box-shadow: var(--shadow);
+            overflow: hidden;
+        }
+
+        .main-panel {
+            display: grid;
+            grid-template-rows: auto minmax(0, 1fr) auto;
+        }
+
+        .toolbar {
+            padding: 16px;
+            border-bottom: 1px solid var(--line);
+        }
+
+        .mode-row,
+        .stats-grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .mode-chip {
+            min-height: 34px;
+            border-radius: 999px;
+            padding: 0 14px;
+            border: 1px solid var(--line);
+            color: var(--muted);
+            background: white;
+            font-size: 13px;
+        }
+
+        .mode-chip.active {
+            color: #075e56;
+            background: var(--teal-soft);
+            border-color: #acd8d0;
+            font-weight: 700;
+        }
+
+        .quick-list {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            margin-top: 12px;
+        }
+
+        .quick {
+            padding: 11px 12px;
+            color: #39465a;
+            text-align: left;
+            font-size: 13px;
+        }
+
+        .stage {
+            padding: 20px;
+            overflow: auto;
+        }
+
+        .message {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+
+        .message.user {
+            justify-content: flex-end;
+        }
+
+        .avatar {
+            width: 34px;
+            height: 34px;
+            border-radius: 10px;
+            display: grid;
+            place-items: center;
+            flex: 0 0 auto;
+            font-size: 12px;
+            font-weight: 800;
+        }
+
+        .avatar.ai {
+            color: #075e56;
+            background: var(--teal-soft);
+        }
+
+        .avatar.user {
+            color: #854d0e;
+            background: var(--amber-soft);
+        }
+
+        .bubble {
+            max-width: 760px;
+            border: 1px solid var(--line);
+            border-radius: 12px;
+            padding: 14px 16px;
+            font-size: 14px;
+            white-space: pre-wrap;
+            background: white;
+        }
+
+        .message.user .bubble {
+            color: white;
+            border-color: transparent;
+            background: linear-gradient(135deg, var(--teal), var(--blue));
+        }
+
+        .composer {
+            border-top: 1px solid var(--line);
+            padding: 14px 16px;
+        }
+
+        .composer-row {
+            display: flex;
+            align-items: flex-end;
+            gap: 10px;
+        }
+
+        textarea,
+        input {
+            border: 1px solid var(--line);
+            border-radius: 10px;
+            outline: none;
+            background: white;
+        }
+
+        textarea {
+            min-height: 54px;
+            resize: none;
+            flex: 1;
+            padding: 12px 14px;
+            font-size: 14px;
+        }
+
+        textarea:focus,
+        input:focus {
+            border-color: var(--teal);
+        }
+
+        .send {
+            min-width: 92px;
+            min-height: 54px;
+            border-radius: 10px;
+            color: white;
+            background: var(--teal);
+            font-weight: 750;
+        }
+
+        .side-panel {
+            padding: 18px;
+            overflow: auto;
+        }
+
+        .side-title {
+            margin: 0 0 12px;
+            font-size: 17px;
+        }
+
+        .material {
+            padding: 12px;
+            display: flex;
+            gap: 10px;
+        }
+
+        .filetype {
+            width: 38px;
+            height: 38px;
+            border-radius: 10px;
+            display: grid;
+            place-items: center;
+            flex: 0 0 auto;
+            color: #075e56;
+            background: var(--teal-soft);
+            font-size: 12px;
+            font-weight: 800;
+        }
+
+        .material strong,
+        .session strong {
+            display: block;
+            font-size: 14px;
+        }
+
+        .todo {
+            margin: 18px 0 0;
+            padding: 0;
+            list-style: none;
+            display: grid;
+            gap: 8px;
+        }
+
+        .todo li {
+            border: 1px solid var(--line);
+            border-radius: 10px;
+            padding: 10px 12px;
+            font-size: 13px;
+            background: #fbfcfe;
+        }
+
+        .upload-zone {
+            min-height: 220px;
+            border: 1px dashed #9fb3c8;
+            border-radius: 14px;
+            background: linear-gradient(180deg, white, #f8fbfd);
+            display: grid;
+            place-items: center;
+            text-align: center;
+            padding: 22px;
+        }
+
+        .upload-zone h2,
+        .empty h2 {
+            margin: 0 0 8px;
+            font-size: 20px;
+        }
+
+        .upload-actions {
+            margin-top: 18px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .secondary {
+            min-height: 40px;
+            border-radius: 10px;
+            padding: 0 14px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--teal);
+            border: 1px solid #acd8d0;
+            background: var(--teal-soft);
+            font-weight: 700;
+        }
+
+        .stats-grid {
+            margin-top: 16px;
+        }
+
+        .status-card {
+            flex: 1 1 180px;
+            padding: 14px;
+        }
+
+        .status-card strong {
+            display: block;
+            margin-top: 4px;
+        }
+
+        .login-screen {
+            min-height: 100vh;
+            padding: 24px;
+            background: linear-gradient(135deg, #eef7f5, #f4f7fb 48%, #eef3ff);
+            display: grid;
+            place-items: center;
+        }
+
+        .login-card {
+            width: 430px;
+            max-width: calc(100vw - 32px);
+            border: 1px solid var(--line);
+            border-radius: 16px;
+            background: white;
+            box-shadow: var(--shadow);
+            padding: 32px;
+        }
+
+        .login-card h1 {
+            margin: 22px 0 8px;
+            font-size: 26px;
+        }
+
+        .field {
+            display: grid;
+            gap: 7px;
+            margin-top: 14px;
+        }
+
+        .field label {
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--muted);
+        }
+
+        .field input {
+            min-height: 44px;
+            padding: 0 12px;
+        }
+
+        .login-actions {
+            display: grid;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .link-btn {
+            color: var(--teal);
+            background: transparent;
+            font-weight: 700;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        @media (max-width: 1040px) {
+            .app {
+                grid-template-columns: 1fr;
+            }
+            .sidebar {
+                display: none;
+            }
+            .workspace {
+                grid-template-columns: 1fr;
+            }
+            .side-panel {
+                display: none;
+            }
+            .quick-list {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <section id="loginScreen" class="login-screen">
+        <div class="login-card">
+            <div class="brand">
+                <div class="mark">CL</div>
+                <div>
+                    <div class="brand-title">CareerLens</div>
+                    <div class="brand-subtitle">求职资料工作台</div>
+                </div>
+            </div>
+            <h1 id="authTitle">进入工作台</h1>
+            <p class="muted" id="authText">登录后继续管理岗位、简历和面试准备记录。</p>
+            <div class="field">
+                <label for="usernameInput">用户名</label>
+                <input id="usernameInput" value="candidate01" autocomplete="username">
+            </div>
+            <div class="field">
+                <label for="passwordInput">密码</label>
+                <input id="passwordInput" type="password" value="career123" autocomplete="current-password">
+            </div>
+            <div class="login-actions">
+                <button class="primary" id="authButton">登录</button>
+                <button class="link-btn" id="toggleAuth">没有账号，先注册</button>
+            </div>
+        </div>
+    </section>
+
+    <div id="appShell" class="app hidden">
+        <aside class="sidebar">
+            <div class="brand">
+                <div class="mark">CL</div>
+                <div>
+                    <div class="brand-title">CareerLens</div>
+                    <div class="brand-subtitle">求职资料工作台</div>
+                </div>
+            </div>
+            <button class="primary" data-action="new-chat">新建分析</button>
+            <section>
+                <div class="section-label">分析模式</div>
+                <div class="nav-list" id="sideModes"></div>
+            </section>
+            <section>
+                <div class="section-label">历史会话</div>
+                <div class="session-list">
+                    <div class="session active"><strong>算法岗 JD 匹配</strong><span class="meta">07-01 20:54</span></div>
+                    <div class="session"><strong>简历项目优化</strong><span class="meta">07-01 20:20</span></div>
+                    <div class="session"><strong>项目面追问</strong><span class="meta">07-01 19:58</span></div>
+                </div>
+            </section>
+        </aside>
+
+        <main class="content">
+            <header class="topbar">
+                <div>
+                    <div class="muted">资料上传 / 岗位匹配 / 简历诊断 / 模拟面试</div>
+                    <h1>求职 Agent 工作台</h1>
+                </div>
+                <div class="badges">
+                    <span class="badge" id="fileBadge">4 份资料</span>
+                    <span class="badge" id="modeBadge">岗位匹配</span>
+                </div>
+            </header>
+
+            <section class="workspace">
+                <section class="panel main-panel">
+                    <div class="toolbar">
+                        <div class="mode-row" id="topModes"></div>
+                        <div class="quick-list" id="quickPrompts"></div>
+                    </div>
+                    <div class="stage" id="stage"></div>
+                    <div class="composer" id="composer">
+                        <div class="composer-row">
+                            <textarea id="inputBox" placeholder="输入你的岗位、简历或面试问题..."></textarea>
+                            <button class="send" id="sendButton">发送</button>
+                        </div>
+                    </div>
+                </section>
+
+                <aside class="panel side-panel">
+                    <h2 class="side-title">本轮材料</h2>
+                    <div class="material-list" id="materialList"></div>
+                    <h2 class="side-title" style="margin-top: 22px;">下一步</h2>
+                    <ul class="todo">
+                        <li>上传目标公司的真实岗位 JD</li>
+                        <li>补充项目指标、实验结果和个人贡献</li>
+                        <li>针对薄弱能力生成面试追问</li>
+                        <li>将高频回答沉淀为复习卡片</li>
+                    </ul>
+                </aside>
+            </section>
+        </main>
+    </div>
+
+    <script>
+        const state = {
+            loggedIn: new URLSearchParams(location.search).get("demo") === "1",
+            authMode: "login",
+            mode: new URLSearchParams(location.search).get("view") || "match",
+            files: [
+                ["PDF", "算法岗简历样例.pdf", "教育经历、实习经历和项目经历"],
+                ["JD", "大模型算法岗JD样例.txt", "岗位职责、任职要求和能力关键词"],
+                ["PRJ", "知识库助手项目素材.md", "项目背景、核心功能和可量化结果"],
+                ["Q", "面试追问题库.txt", "技术面、项目面和 HR 面高频追问"]
+            ],
+            uploadedName: ""
+        };
+
+        const modes = [
+            ["upload", "资料上传"],
+            ["match", "岗位匹配"],
+            ["resume", "简历诊断"],
+            ["interview", "模拟面试"]
+        ];
+
+        const prompts = {
+            upload: [],
+            match: [
+                "请根据知识库分析大模型算法岗 JD 的核心要求，并按重要性排序。",
+                "请对比我的简历和目标岗位，列出最需要补强的 5 个能力点。"
+            ],
+            resume: [
+                "请检查项目经历是否突出算法问题、检索策略和量化结果。",
+                "请找出我简历中表达空泛、缺少量化结果的地方，并给出优化建议。"
+            ],
+            interview: [
+                "请基于我的项目经历生成 8 个技术面追问，并给出答题思路。",
+                "请模拟 HR 问我为什么转向大模型算法岗，并评价我的回答结构。"
+            ]
+        };
+
+        const answers = {
+            match: {
+                user: "请根据知识库分析大模型算法岗 JD 的核心要求，并指出我的简历需要补强哪些能力。",
+                bot: "结论：目标岗位最看重大模型应用落地、检索问答效果优化、实验评估能力。\n\n证据：岗位材料反复出现知识库问答、文档解析、文本切分、召回排序、答案可信度和接口服务等要求。\n\n建议：你的项目经历已经覆盖 RAG 系统搭建，但简历里还需要补充评估结果，例如命中率、平均响应时间、样例覆盖量或消融对比。\n\n下一步：把目标公司真实 JD 上传后，我可以继续给出岗位关键词矩阵和简历匹配评分。"
+            },
+            resume: {
+                user: "请帮我诊断这份研发简历，重点看大模型算法岗是否有说服力。",
+                bot: "结论：简历具备工程实现基础，但算法岗表达还需要进一步说明解决了什么算法问题。\n\n主要问题：\n1. 项目描述偏功能罗列，缺少检索、评估、误差分析等算法关键词。\n2. 实习经历可以保留工程价值，但需要提炼数据处理、模型调用、指标监控相关内容。\n3. 知识库助手项目建议单独写出数据流：上传资料、切分入库、混合召回、证据回答、评估验证。\n\n建议表达：构建面向求职资料的 Agentic RAG 系统，支持自动规划、工具调用、混合检索、反思检查和长期记忆。"
+            },
+            interview: {
+                user: "请基于我的知识库助手项目模拟技术面追问。",
+                bot: "第一轮追问：为什么你的系统需要同时做语义检索和关键词检索？\n\n参考答法：语义检索适合处理表达不同但含义相近的问题，关键词检索适合命中模型名、岗位技能、项目缩写等精确实体。求职材料里有很多专有名词，两者结合可以减少漏召回。\n\n第二轮追问：如果回答出现幻觉，你会怎么定位？\n\n参考答法：我会先检查召回文档是否覆盖问题，再看排序结果是否把关键证据排到前面，最后检查 Prompt 是否要求模型基于证据回答。评估上可以拆成检索命中和答案可信度两部分。"
+            }
+        };
+
+        const $ = (id) => document.getElementById(id);
+
+        function escapeHtml(text) {
+            return text.replace(/[&<>"']/g, ch => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#039;" }[ch]));
+        }
+
+        function setLoggedIn(value) {
+            state.loggedIn = value;
+            $("loginScreen").classList.toggle("hidden", value);
+            $("appShell").classList.toggle("hidden", !value);
+            render();
+        }
+
+        function renderModes(targetId, className) {
+            $(targetId).innerHTML = modes.map(([key, label]) =>
+                `<button class="${className} ${state.mode === key ? "active" : ""}" data-mode="${key}">${label}</button>`
+            ).join("");
+        }
+
+        function renderMaterials() {
+            $("fileBadge").textContent = `${state.files.length} 份资料`;
+            $("materialList").innerHTML = state.files.map(([type, name, desc]) => `
+                <div class="material">
+                    <div class="filetype">${type}</div>
+                    <div><strong>${escapeHtml(name)}</strong><span class="meta">${escapeHtml(desc)}</span></div>
+                </div>
+            `).join("");
+        }
+
+        function renderUpload() {
+            $("composer").classList.add("hidden");
+            $("quickPrompts").innerHTML = "";
+            $("stage").innerHTML = `
+                <section class="upload-zone">
+                    <div>
+                        <div class="mark" style="margin:0 auto 14px;width:54px;height:54px;">↑</div>
+                        <h2>上传求职资料</h2>
+                        <p class="muted">支持岗位 JD、个人简历、项目说明、面试题库，格式支持 txt、md、pdf。</p>
+                        <div class="upload-actions">
+                            <label class="secondary">
+                                <input id="fileInput" type="file" accept=".txt,.md,.pdf" style="display:none">
+                                选择文件
+                            </label>
+                            <button class="primary" style="width:auto;padding:0 18px" id="uploadButton">写入知识库</button>
+                        </div>
+                    </div>
+                </section>
+                <div class="stats-grid">
+                    <div class="status-card"><span class="meta">已选文件</span><strong id="selectedFile">${state.uploadedName || "算法岗简历样例.pdf"}</strong></div>
+                    <div class="status-card"><span class="meta">建议材料</span><strong>简历 + JD + 项目说明</strong></div>
+                    <div class="status-card"><span class="meta">处理状态</span><strong id="uploadStatus">等待上传</strong></div>
+                </div>
+            `;
+            $("fileInput").addEventListener("change", (event) => {
+                const file = event.target.files[0];
+                if (!file) return;
+                state.uploadedName = file.name;
+                $("selectedFile").textContent = file.name;
+                $("uploadStatus").textContent = "已选择，等待写入";
+            });
+            $("uploadButton").addEventListener("click", () => {
+                const name = state.uploadedName || "算法岗简历样例.pdf";
+                $("uploadStatus").textContent = "写入成功";
+                if (!state.files.some(item => item[1] === name)) {
+                    state.files.unshift([name.split(".").pop().toUpperCase().slice(0, 3), name, "用户上传资料，已加入后续分析范围"]);
+                    renderMaterials();
+                }
+            });
+        }
+
+        function renderChat() {
+            $("composer").classList.remove("hidden");
+            $("quickPrompts").innerHTML = prompts[state.mode].map(item => `<button class="quick" data-prompt="${escapeHtml(item)}">${escapeHtml(item)}</button>`).join("");
+            const item = answers[state.mode] || answers.match;
+            $("inputBox").placeholder = state.mode === "interview" ? "输入面试问题，或让系统基于你的项目进行连续追问..." : "输入岗位 JD、简历片段或分析问题...";
+            $("stage").innerHTML = `
+                <div class="message user">
+                    <div class="bubble">${escapeHtml(item.user)}</div>
+                    <div class="avatar user">我</div>
+                </div>
+                <div class="message">
+                    <div class="avatar ai">CL</div>
+                    <div class="bubble">${escapeHtml(item.bot)}</div>
+                </div>
+            `;
+        }
+
+        function render() {
+            if (!state.loggedIn) return;
+            const current = modes.find(([key]) => key === state.mode) || modes[1];
+            $("modeBadge").textContent = current[1];
+            renderModes("sideModes", "nav-btn");
+            renderModes("topModes", "mode-chip");
+            renderMaterials();
+            if (state.mode === "upload") renderUpload();
+            else renderChat();
+        }
+
+        function toggleAuth() {
+            state.authMode = state.authMode === "login" ? "register" : "login";
+            $("authTitle").textContent = state.authMode === "login" ? "进入工作台" : "创建工作台账号";
+            $("authText").textContent = state.authMode === "login" ? "登录后继续管理岗位、简历和面试准备记录。" : "注册后即可创建本地求职知识库。";
+            $("authButton").textContent = state.authMode === "login" ? "登录" : "注册";
+            $("toggleAuth").textContent = state.authMode === "login" ? "没有账号，先注册" : "已有账号，返回登录";
+        }
+
+        document.addEventListener("click", (event) => {
+            const modeBtn = event.target.closest("[data-mode]");
+            if (modeBtn) {
+                state.mode = modeBtn.dataset.mode;
+                render();
+            }
+            const promptBtn = event.target.closest("[data-prompt]");
+            if (promptBtn) {
+                $("inputBox").value = promptBtn.dataset.prompt;
+            }
+            if (event.target.id === "authButton") setLoggedIn(true);
+            if (event.target.id === "toggleAuth") toggleAuth();
+            if (event.target.dataset.action === "new-chat") {
+                state.mode = "match";
+                render();
+            }
+        });
+
+        $("sendButton").addEventListener("click", () => {
+            const text = $("inputBox").value.trim();
+            if (!text) return;
+            $("stage").innerHTML += `
+                <div class="message user">
+                    <div class="bubble">${escapeHtml(text)}</div>
+                    <div class="avatar user">我</div>
+                </div>
+                <div class="message">
+                    <div class="avatar ai">CL</div>
+                    <div class="bubble">已收到问题。我会结合长期记忆、岗位资料和简历证据，先判断任务类型，再选择检索、诊断或面试追问工具生成建议。</div>
+                </div>
+            `;
+            $("inputBox").value = "";
+            $("stage").scrollTop = $("stage").scrollHeight;
+        });
+
+        setLoggedIn(state.loggedIn);
+    </script>
+</body>
+</html>
